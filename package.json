@@ -1,0 +1,67 @@
+{
+  "name": "@posticum/markup",
+  "version": "0.1.0",
+  "description": "Розмітка Posticum: розбір Markdown-постів, блоки та React-компоненти для сайту й редактора.",
+  "license": "GPL-3.0-only",
+  "author": "iConservator",
+  "keywords": [
+    "posticum",
+    "markdown",
+    "wiki",
+    "react",
+    "nextjs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iConservator/posticum-markup.git"
+  },
+  "homepage": "https://github.com/iConservator/posticum-markup#readme",
+  "bugs": {
+    "url": "https://github.com/iConservator/posticum-markup/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./rich": "./src/rich.ts",
+    "./node": "./src/node.ts",
+    "./icons": "./src/icons.ts",
+    "./react": "./src/react/index.ts",
+    "./styles.css": {
+      "style": "./styles.css",
+      "default": "./styles.css"
+    }
+  },
+  "files": [
+    "src",
+    "styles.css",
+    "FORMAT.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "image-size": "^2.3.0",
+    "js-yaml": "^4.1.0",
+    "marked": "^18.4.0",
+    "simple-icons": "^16.39.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
