@@ -74,19 +74,27 @@ export function createLoader({ root, publicDir, base = "", dev = false }: Loader
 
   function load(): Repo[] {
     if (!fs.existsSync(root)) return [];
-    return dirs(root)
+    const repos = dirs(root)
       .filter((r) => fs.existsSync(path.join(root, r, "repo.md")))
       .map((slug) => ({ slug, ...read(slug, "repo.md") }))
-      .sort((a, b) => Number(a.data.order ?? 99) - Number(b.data.order ?? 99))
-      .map((r) => {
-        const products = dirs(path.join(root, r.slug))
-          .filter((s) => fs.existsSync(path.join(root, r.slug, s, "product.md")))
-          .map((s) => ({ s, file: read(r.slug, s, "product.md") }))
-          .filter(({ file }) => dev || !file.data.draft)
-          .sort((x, y) => natural(text(x.file.data.date), text(y.file.data.date)) || natural(x.s, y.s))
-          .map(({ s, file }) => toProduct(disk(path.join(root, r.slug, s)), r.slug, s, file, readPosts(r.slug, s)));
-        return { slug: r.slug, title: text(r.data.title) || r.slug, products };
-      });
+      .sort((a, b) => Number(a.data.order ?? 99) - Number(b.data.order ?? 99));
+    const all = repos.flatMap((r) =>
+      dirs(path.join(root, r.slug))
+        .filter((s) => fs.existsSync(path.join(root, r.slug, s, "product.md")))
+        .map((s) => ({ s, file: read(r.slug, s, "product.md") }))
+        .filter(({ file }) => dev || !file.data.draft)
+        .map(({ s, file }) => ({
+          date: text(file.data.date),
+          product: toProduct(disk(path.join(root, r.slug, s)), r.slug, s, file, readPosts(r.slug, s)),
+        })),
+    );
+    all.sort((x, y) => natural(x.date, y.date) || natural(x.product.slug, y.product.slug));
+    // Один продукт може стояти в кількох репозиторіях. Назва неіснуючого репозиторію нічого не ламає.
+    return repos.map((r) => ({
+      slug: r.slug,
+      title: text(r.data.title) || r.slug,
+      products: all.filter(({ product }) => product.sections.includes(r.slug)).map(({ product }) => product),
+    }));
   }
 
   let cache: Repo[] | undefined;
@@ -97,7 +105,8 @@ export function createLoader({ root, publicDir, base = "", dev = false }: Loader
 
     findProduct(repoSlug: string, slug: string) {
       const repo = getRepos().find((r) => r.slug === repoSlug);
-      const product = repo?.products.find((p) => p.slug === slug);
+      // Лише своя папка: у продукту одна адреса, навіть якщо він показується в кількох репозиторіях.
+      const product = repo?.products.find((p) => p.repo === repoSlug && p.slug === slug);
       return repo && product ? { repo, product } : null;
     },
 

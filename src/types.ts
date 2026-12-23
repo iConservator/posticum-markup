@@ -34,7 +34,10 @@ export type Status = "paused" | "active" | "done" | "cancelled";
 
 /** Продукт (субрепозиторій): папка з product.md, має власну сторінку. */
 export type Product = {
+  /** Свій репозиторій: папка, у якій лежить продукт. Від нього залежить адреса. */
   repo: string;
+  /** Усі репозиторії, де показується картка: свій перший, далі поле sections. */
+  sections: string[];
   slug: string;
   /** Адреса без basePath: її додає роутер сайту. */
   href: string;
@@ -51,7 +54,7 @@ export type Product = {
   posts: Post[];
 };
 
-/** Репозиторій: категорія на руллері. */
+/** Репозиторій: категорія на руллері. products містить і продукти інших репозиторіїв, що назвали цей у sections (у них repo інший). */
 export type Repo = { slug: string; title: string; products: Product[] };
 
 /** Звідки розбір бере файли: з диска, з редактора чи з GitHub. Кидає помилку, якщо файлу немає. */

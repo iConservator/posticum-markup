@@ -241,6 +241,7 @@ export function toProduct(
   const cover = coverOf(from, d.cover) ?? posts.find((p) => p.cover)?.cover ?? has("images", "video") ?? has("flow");
   return {
     repo,
+    sections: [...new Set([repo, ...list(d.sections).map(text).filter(Boolean)])],
     slug,
     href: `/${repo}/${slug}`,
     title: text(d.title) || slug,
@@ -264,6 +265,7 @@ export function toProduct(
 export function relatedOf(repos: Repo[], product: Product): Product[] {
   const id = `${product.repo}/${product.slug}`;
   return repos
-    .flatMap((r) => r.products)
+    // Продукт із кількох репозиторіїв рахуємо один раз: у своєму.
+    .flatMap((r) => r.products.filter((p) => p.repo === r.slug))
     .filter((p) => p.href !== product.href && (product.related.includes(`${p.repo}/${p.slug}`) || p.related.includes(id)));
 }

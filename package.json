@@ -1,6 +1,6 @@
 {
   "name": "@posticum/markup",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Розмітка Posticum: розбір Markdown-постів, блоки та React-компоненти для сайту й редактора.",
   "license": "GPL-3.0-only",
   "author": "iConservator",
